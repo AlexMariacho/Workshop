@@ -407,82 +407,6 @@ node_modules/
 
 Если используется конкретный агентский инструмент (`.codexignore`, `.cursorignore`, `.windsurfignore` и т.п.), агент может создать соответствующий файл на основе `.agentignore`.
 
-## Cleanup после создания проекта
-
-После первоначальной настройки агент должен провести cleanup стандартного пустого Unity-проекта. Цель cleanup - убрать шаблонные файлы, tutorial artifacts и лишние зависимости, которые Unity создает автоматически, но которые не являются частью проекта.
-
-Перед удалением агент должен:
-
-1. показать пользователю список найденных кандидатов на удаление;
-2. объяснить, почему они считаются шаблонными/лишними;
-3. удалить их только после подтверждения пользователя, если есть риск затронуть полезный файл или пакет.
-
-Типичные кандидаты на cleanup:
-
-```text
-README.md
-TutorialInfo/
-TutorialInfo.asset
-Assets/TutorialInfo/
-Assets/Readme.asset
-Assets/Scenes/SampleScene.unity
-Assets/Scenes/SampleScene.unity.meta
-```
-
-Также проверить Unity packages:
-
-```text
-com.unity.inputsystem
-com.unity.learn.iet-framework
-com.unity.learn.iet-framework.authoring
-com.unity.feature.development
-```
-
-Правила для packages cleanup:
-
-- `com.unity.inputsystem` удалять только если проект точно не использует новый Input System.
-- Если проект планирует мобильный/геймпадный/сложный input, сначала спросить пользователя, нужен ли Input System.
-- Tutorial/learn packages можно удалить, если они пришли из шаблона и не используются в проекте.
-- После изменения `Packages/manifest.json` обязательно дождаться обновления `Packages/packages-lock.json`.
-- После удаления пакетов открыть Unity, дождаться package restore и проверить Console.
-
-Правила для asset cleanup:
-
-- Не удалять пользовательские сцены, ассеты и документацию.
-- Не удалять `ProjectSettings`, `Packages`, `Assets/<GameName>` и созданный memory bank.
-- Если `SampleScene` уже используется как рабочая сцена, перенести или переименовать ее в `Assets/<GameName>/Scenes/` вместо удаления.
-- При удалении Unity assets удалять соответствующие `.meta` файлы.
-
-Результат cleanup нужно записать в:
-
-```text
-Doc/Setup/Cleanup.md
-```
-
-Стартовый шаблон `Doc/Setup/Cleanup.md`:
-
-```markdown
-# Initial Project Cleanup
-
-## Removed Files
-
-- TBD
-
-## Removed Packages
-
-- TBD
-
-## Kept Intentionally
-
-- TBD
-
-## Validation
-
-- Unity opened successfully.
-- Package restore completed.
-- Console has no cleanup-related errors.
-```
-
 ## MCP-сервер для Unity
 
 Использовать MCP for Unity от CoplayDev.
@@ -536,10 +460,9 @@ com.coplaydev.unity-mcp
 8. Создать или дополнить `.gitignore`.
 9. Создать или дополнить `.agentignore`.
 10. Подготовить подключение Unity MCP package по git URL.
-11. Провести cleanup стандартных template/tutorial файлов и лишних packages.
-12. Создать `Doc/Setup/Cleanup.md` с результатами cleanup.
-13. Проверить итоговое дерево файлов.
-14. Сообщить пользователю, какие файлы созданы, изменены или удалены.
+11. Очистить проект от стандартных template/tutorial файлов и лишних packages, которые Unity создал автоматически и которые не используются проектом.
+12. Проверить итоговое дерево файлов: после настройки должна остаться чистая стартовая структура проекта без лишних отчетов об очистке.
+13. Сообщить пользователю, какие файлы созданы, изменены или удалены.
 
 ## Правила безопасности
 
