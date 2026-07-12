@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace KvantWorkshop
 {
@@ -23,6 +22,19 @@ namespace KvantWorkshop
         [SerializeField] private LevelController _levelController;
         [SerializeField] private BallController _ballPrefab;
         [SerializeField] private Transform _ballSpawn;
+        [SerializeField] private Camera _mainCamera;
+        [SerializeField] private CanvasGroup _flashOverlay;
+
+        [Header("Camera Shake")]
+        [SerializeField] private float _shakeAmplitude = 0.15f;
+        [SerializeField] private float _shakeDuration = 0.22f;
+        [SerializeField] private float _shakeFrequency = 20f;
+
+        [Header("Flash")]
+        [SerializeField] private float _flashDuration = 0.3f;
+        [SerializeField] private float _flashPeakAlpha = 0.5f;
+        [SerializeField] private Color _lifeLostFlashColor = new Color(1f, 0.1f, 0.1f, 1f);
+        [SerializeField] private Color _levelCompleteFlashColor = new Color(0.1f, 0.8f, 0.3f, 1f);
 
         [Header("Settings")]
         [SerializeField] private int _maxLives = 3;
@@ -228,6 +240,9 @@ private void HandleBallLost()
         _currentBall = null;
     }
 
+    StartCoroutine(ShakeCamera());
+    StartCoroutine(FlashOverlayRoutine(_lifeLostFlashColor));
+
     Lives--;
     OnLivesChanged?.Invoke(Lives);
 
@@ -258,6 +273,9 @@ private void HandleLevelComplete()
 {
     _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
     KillCurrentBall();
+
+    StartCoroutine(ShakeCamera());
+    StartCoroutine(FlashOverlayRoutine(_levelCompleteFlashColor));
 
     if (CurrentLevel >= _maxLevel)
     {
@@ -317,6 +335,60 @@ private void HandleLevelComplete()
     {
         yield return new WaitForSeconds(delay);
         SetState(newState);
+    }
+
+    private System.Collections.IEnumerator ShakeCamera()
+    {
+        if (_mainCamera == null)
+            yield break;
+
+        var originalPos = _mainCamera.transform.localPosition;
+        var elapsed = 0f;
+
+        while (elapsed < _shakeDuration)
+        {
+            elapsed += Time.deltaTime;
+            var decay = 1f - elapsed / _shakeDuration;
+            var offsetX = Mathf.PerlinNoise(Time.time * _shakeFrequency, 0f) * 2f - 1f;
+            var offsetY = Mathf.PerlinNoise(0f, Time.time * _shakeFrequency) * 2f - 1f;
+            _mainCamera.transform.localPosition = originalPos + new Vector3(offsetX, offsetY, 0f) * _shakeAmplitude * decay;
+            yield return null;
+        }
+
+        _mainCamera.transform.localPosition = originalPos;
+    }
+
+    private System.Collections.IEnumerator FlashOverlayRoutine(Color color)
+    {
+        if (_flashOverlay == null)
+            yield break;
+
+        var image = _flashOverlay.GetComponent<UnityEngine.UI.Image>();
+        if (image != null)
+            image.color = color;
+
+        _flashOverlay.alpha = 0f;
+        _flashOverlay.gameObject.SetActive(true);
+
+        var elapsed = 0f;
+        var halfDuration = _flashDuration * 0.5f;
+
+        while (elapsed < halfDuration)
+        {
+            elapsed += Time.deltaTime;
+            _flashOverlay.alpha = Mathf.Lerp(0f, _flashPeakAlpha, elapsed / halfDuration);
+            yield return null;
+        }
+
+        while (elapsed < _flashDuration)
+        {
+            elapsed += Time.deltaTime;
+            _flashOverlay.alpha = Mathf.Lerp(_flashPeakAlpha, 0f, (elapsed - halfDuration) / halfDuration);
+            yield return null;
+        }
+
+        _flashOverlay.alpha = 0f;
+        _flashOverlay.gameObject.SetActive(false);
     }
 
     

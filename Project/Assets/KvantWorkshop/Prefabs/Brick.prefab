@@ -128,3 +128,7 @@ MonoBehaviour:
   _brickType: 1
   _toughDamagedColor: {r: 0.5, g: 0.3, b: 0.7, a: 1}
   _destroyParticlesPrefab: {fileID: 8384214309849001694, guid: 60edbaa740505864aa95b94fc691924e, type: 3}
+  _scorePopupPrefab: {fileID: 6567975521824110907, guid: eb37e6f86512d094fa969452515f0b5c, type: 3}
+  _flashDuration: 0.08
+  _punchScale: 1.15
+  _punchDuration: 0.1

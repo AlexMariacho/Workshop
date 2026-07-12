@@ -139,6 +139,10 @@ namespace KvantWorkshop
 
         private void HandlePaddleBounce(Collision collision)
         {
+            var paddle = collision.gameObject.GetComponent<PaddleController>();
+            if (paddle != null)
+                paddle.PlayHitFeedback();
+
             var contactPoint = collision.GetContact(0).point;
             var paddleCenter = collision.transform.position;
 

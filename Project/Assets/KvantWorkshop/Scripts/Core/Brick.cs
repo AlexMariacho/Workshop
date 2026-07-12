@@ -15,6 +15,7 @@ namespace KvantWorkshop
         [SerializeField] private BrickType _brickType = BrickType.Normal;
         [SerializeField] private Color _toughDamagedColor = new Color(0.5f, 0.3f, 0.7f, 1f);
         [SerializeField] private GameObject _destroyParticlesPrefab;
+        [SerializeField] private ScorePopup _scorePopupPrefab;
 
         [Header("Hit Feedback")]
         [SerializeField] private float _flashDuration = 0.08f;
@@ -126,6 +127,13 @@ namespace KvantWorkshop
                 {
                     Destroy(particles, 2f);
                 }
+            }
+
+            if (_scorePopupPrefab != null)
+            {
+                var popup = Instantiate(_scorePopupPrefab, transform.position, Quaternion.identity);
+                if (_material != null)
+                    popup.Initialize(ScoreValue, _originalColor, transform.position);
             }
 
             OnDestroyed?.Invoke(this);
