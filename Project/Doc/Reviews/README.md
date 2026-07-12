@@ -1,11 +1,11 @@
 # Reviews
 
 Purpose:
-- Store code review and agent review results.
+- Store code review results, agent review notes, and quality observations.
+- Provide a history of feedback and improvements.
 
 Rules:
-- Each review entry should reference the file or task being reviewed.
-- Include both positive findings and improvement suggestions.
+- Review notes should reference specific code areas and link to fixes or follow-up tasks.
 
 Update policy:
 - Update this document when project behavior, architecture, dependencies, or workflow changes.

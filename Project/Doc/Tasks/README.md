@@ -1,11 +1,8 @@
 # Tasks
 
-Purpose:
-- Track implementation tasks for developers and AI agents.
-
-Rules:
-- Each task should be self-contained with clear acceptance criteria.
-- Link to relevant `Doc/Features` or `Doc/ADR` context.
-
-Update policy:
-- Update this document when project behavior, architecture, dependencies, or workflow changes.
+| Task | Title | Status | Depends On |
+| ---- | ----- | ------ | ---------- |
+| 001 | Проектирование инфраструктуры | Pending | — |
+| 002 | Переходы между окнами | Pending | 001 |
+| 003 | Верстка окон | Pending | 001, 002 |
+| 004 | Кор геймплей | Pending | 001 |

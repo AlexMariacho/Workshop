@@ -1,15 +1,15 @@
 # Architect Baseline
 
 Purpose:
-- Document the architectural layers, boundaries, and constraints of the project.
-- Define dependency rules between modules.
-- Record the composition root strategy and module isolation approach.
+- Document the project architecture layers, main constraints, dependency rules, and module boundaries.
+- Provide a reference for developers and AI agents before making architectural changes.
 
 Rules:
-- Game-specific code lives under `Assets/KvantWorkshop/`.
-- Scripts in `Core` must not reference Unity UI or platform-specific APIs directly.
-- `Infrastracture` wires dependencies and bootstraps the project; gameplay logic belongs in `Core`.
-- `Ui` depends on `Core` via abstractions; never directly instantiate services.
+- All game-specific code resides under Assets/Workshop/.
+- Core gameplay logic (Assets/Workshop/Scripts/Core/) must not depend on UI.
+- Infrastructure (Assets/Workshop/Scripts/Infrastracture/) contains wiring, composition root, and integrations.
+- UI (Assets/Workshop/Scripts/Ui/) receives dependencies via DI or explicit initialization.
+- Localization (Assets/Workshop/Scripts/Localization/) stores adapters and keys, not business logic.
 
 Update policy:
 - Update this document when project behavior, architecture, dependencies, or workflow changes.
