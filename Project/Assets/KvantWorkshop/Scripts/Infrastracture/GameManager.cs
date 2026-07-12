@@ -90,6 +90,12 @@ namespace KvantWorkshop
 
         public void StartGame()
         {
+            var scoreManager = ServiceLocator.Get<ScoreManager>();
+            scoreManager?.Reset();
+
+            var levelManager = ServiceLocator.Get<LevelManager>();
+            levelManager?.LoadLevel(0);
+
             SetState(GameState.AimMode);
         }
 

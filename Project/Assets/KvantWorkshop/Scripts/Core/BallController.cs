@@ -12,6 +12,7 @@ namespace KvantWorkshop
 
         private float acceleration;
         private float baseSpeed;
+        private float initialSpeed;
         private float speedMultiplier = 1f;
         private bool isAttached;
 
@@ -32,12 +33,14 @@ namespace KvantWorkshop
         {
             acceleration = accel;
             baseSpeed = startSpeed;
+            initialSpeed = startSpeed;
             speedMultiplier = 1f;
         }
 
         public void Launch(Vector3 baseDirection)
         {
             isAttached = false;
+            baseSpeed = initialSpeed;
             float randomAngle = Random.Range(-30f, 30f);
             Velocity = Quaternion.Euler(0f, randomAngle, 0f) * baseDirection.normalized;
         }
@@ -45,6 +48,7 @@ namespace KvantWorkshop
         public void LaunchWithDirection(Vector3 direction)
         {
             isAttached = false;
+            baseSpeed = initialSpeed;
             Velocity = direction.normalized;
         }
 
