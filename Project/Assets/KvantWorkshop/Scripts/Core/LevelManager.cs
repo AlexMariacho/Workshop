@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -34,8 +35,17 @@ namespace KvantWorkshop
             currentLevelIndex = index;
             CurrentLevelData = levels[index];
 
-            ClearBricks();
-            SpawnBricks();
+            var builder = ServiceLocator.Get<LevelBuilder>();
+            if (builder != null)
+            {
+                builder.ClearBricks();
+                builder.BuildLevel(CurrentLevelData);
+            }
+            else
+            {
+                ClearBricks();
+                SpawnBricks();
+            }
 
             RemainingBricks = CountDestructibleBricks(CurrentLevelData);
             OnLevelLoaded?.Invoke(CurrentLevelData);
@@ -80,8 +90,17 @@ namespace KvantWorkshop
                     var config = GetConfig(type);
                     if (config == null) continue;
 
-                    var brick = Object.Instantiate(brickPrefab, bricksContainer);
-                    brick.name = $"Brick_{row}_{col}";
+                    float x = col + 0.5f - data.cols * 0.5f;
+                    float z = 4.5f - row * 0.5f;
+                    var position = new Vector3(x, 0f, z);
+
+                    var brickGo = Object.Instantiate(brickPrefab, position, Quaternion.identity, bricksContainer);
+                    brickGo.name = $"Brick_{row}_{col}";
+
+                    var brick = brickGo.GetComponent<Brick>();
+                    if (brick == null)
+                        brick = brickGo.AddComponent<Brick>();
+                    brick.Initialize(config);
                 }
             }
         }

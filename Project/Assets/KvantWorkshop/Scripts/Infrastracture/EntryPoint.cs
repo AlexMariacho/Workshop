@@ -26,8 +26,11 @@ namespace KvantWorkshop
             gameManager = new GameManager(gameSettings);
             gameManager.Initialize();
             ServiceLocator.Register(gameManager);
+        }
 
-            gameManager.StartGame();
+        private void Start()
+        {
+            gameManager?.StartGame();
         }
 
         private void Update()
