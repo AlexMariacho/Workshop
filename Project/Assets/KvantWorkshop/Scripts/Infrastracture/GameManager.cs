@@ -1,38 +1,90 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace KvantWorkshop
 {
     public class GameManager
     {
-        public GameState State { get; private set; } = GameState.MainMenu;
+        private static readonly Dictionary<GameState, HashSet<GameState>> ValidTransitions = new()
+        {
+            { GameState.MainMenu, new() { GameState.AimMode } },
+            { GameState.AimMode, new() { GameState.Playing } },
+            { GameState.Playing, new() { GameState.AimMode, GameState.Paused, GameState.LevelComplete, GameState.Victory, GameState.GameOver } },
+            { GameState.Paused, new() { GameState.Playing, GameState.AimMode, GameState.MainMenu } },
+            { GameState.LevelComplete, new() { GameState.AimMode } },
+            { GameState.GameOver, new() { GameState.AimMode, GameState.MainMenu } },
+            { GameState.Victory, new() { GameState.MainMenu } },
+        };
+
+        public GameState CurrentState { get; private set; } = GameState.MainMenu;
 
         private GameState previousState;
         private readonly GameSettings settings;
-        private readonly IInputService input;
+
+        private float countdownTimer;
+        private bool isCountingDown;
+
+        private bool isPendingGameOver;
+        private float gameOverDelayTimer;
 
         public event Action<GameState, GameState> OnStateChanged;
+        public event Action<float> OnCountdown;
+        public event Action OnCountdownComplete;
 
-        public GameManager(GameSettings settings, IInputService input)
+        public GameManager(GameSettings settings)
         {
             this.settings = settings;
-            this.input = input;
+        }
+
+        public void Initialize()
+        {
+            var levelManager = ServiceLocator.Get<LevelManager>();
+            if (levelManager != null)
+            {
+                levelManager.OnAllBricksDestroyed += OnAllBricksDestroyed;
+                levelManager.OnLevelLoaded += OnLevelLoaded;
+            }
         }
 
         public void Update()
         {
-            if (input.IsLaunchPressed() && State == GameState.AimMode)
+            var input = ServiceLocator.Get<IInputService>();
+            if (input == null) return;
+
+            if (isCountingDown)
+            {
+                countdownTimer -= Time.deltaTime;
+                OnCountdown?.Invoke(countdownTimer);
+                if (countdownTimer <= 0f)
+                {
+                    isCountingDown = false;
+                    OnCountdownComplete?.Invoke();
+                }
+            }
+
+            if (isPendingGameOver)
+            {
+                gameOverDelayTimer -= Time.deltaTime;
+                if (gameOverDelayTimer <= 0f)
+                {
+                    isPendingGameOver = false;
+                    SetState(GameState.GameOver);
+                }
+            }
+
+            if (input.IsLaunchPressed() && CurrentState == GameState.AimMode && !isCountingDown)
                 LaunchBall();
 
             if (input.IsPausePressed())
             {
-                if (State == GameState.Playing || State == GameState.AimMode)
+                if (CurrentState == GameState.Playing)
                     Pause();
-                else if (State == GameState.Paused)
+                else if (CurrentState == GameState.Paused)
                     Resume();
             }
 
-            if (input.IsQuickRestartPressed())
+            if (input.IsQuickRestartPressed() && CanQuickRestart())
                 Restart();
         }
 
@@ -43,23 +95,27 @@ namespace KvantWorkshop
 
         public void LaunchBall()
         {
-            if (State == GameState.AimMode)
+            if (CurrentState == GameState.AimMode && !isCountingDown)
                 SetState(GameState.Playing);
         }
 
         public void Pause()
         {
-            if (State == GameState.Playing || State == GameState.AimMode)
+            if (CurrentState == GameState.Playing)
             {
-                previousState = State;
+                previousState = CurrentState;
+                Time.timeScale = 0f;
                 SetState(GameState.Paused);
             }
         }
 
         public void Resume()
         {
-            if (State == GameState.Paused)
+            if (CurrentState == GameState.Paused)
+            {
+                Time.timeScale = 1f;
                 SetState(previousState);
+            }
         }
 
         public void OnBallLost()
@@ -68,9 +124,14 @@ namespace KvantWorkshop
             scoreManager?.LoseLife();
 
             if (scoreManager != null && scoreManager.Lives > 0)
+            {
                 SetState(GameState.AimMode);
+            }
             else
-                SetState(GameState.GameOver);
+            {
+                isPendingGameOver = true;
+                gameOverDelayTimer = 0.5f;
+            }
         }
 
         public void OnAllBricksDestroyed()
@@ -84,13 +145,19 @@ namespace KvantWorkshop
 
         public void NextLevel()
         {
-            var levelManager = ServiceLocator.Get<LevelManager>();
-            levelManager?.LoadNextLevel();
-            SetState(GameState.AimMode);
+            if (CurrentState == GameState.LevelComplete)
+            {
+                var levelManager = ServiceLocator.Get<LevelManager>();
+                levelManager?.LoadNextLevel();
+                SetState(GameState.AimMode);
+            }
         }
 
         public void Restart()
         {
+            if (CurrentState == GameState.Paused)
+                Time.timeScale = 1f;
+
             var scoreManager = ServiceLocator.Get<ScoreManager>();
             scoreManager?.Reset();
 
@@ -102,6 +169,9 @@ namespace KvantWorkshop
 
         public void ReturnToMenu()
         {
+            if (CurrentState == GameState.Paused)
+                Time.timeScale = 1f;
+
             SetState(GameState.MainMenu);
         }
 
@@ -110,15 +180,47 @@ namespace KvantWorkshop
             Application.Quit();
         }
 
+        private void OnLevelLoaded(LevelData data)
+        {
+            SetState(GameState.AimMode);
+        }
+
         private void SetState(GameState newState)
         {
-            if (State == newState) return;
+            if (CurrentState == newState) return;
 
-            var oldState = State;
-            State = newState;
+            if (!IsTransitionValid(CurrentState, newState))
+            {
+                Debug.LogWarning($"[GameManager] Invalid transition: {CurrentState} -> {newState}");
+                return;
+            }
+
+            var oldState = CurrentState;
+            CurrentState = newState;
+
+            if (newState == GameState.AimMode)
+                StartCountdown();
+
             OnStateChanged?.Invoke(oldState, newState);
-
             Debug.Log($"[GameManager] State: {oldState} -> {newState}");
+        }
+
+        private void StartCountdown()
+        {
+            isCountingDown = true;
+            countdownTimer = 1.5f;
+        }
+
+        private bool CanQuickRestart()
+        {
+            return CurrentState == GameState.Playing
+                || CurrentState == GameState.Paused
+                || CurrentState == GameState.LevelComplete;
+        }
+
+        private static bool IsTransitionValid(GameState from, GameState to)
+        {
+            return ValidTransitions.TryGetValue(from, out var allowed) && allowed.Contains(to);
         }
     }
 }

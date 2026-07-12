@@ -23,7 +23,8 @@ namespace KvantWorkshop
             ServiceLocator.Register(new LevelManager(levelDataAssets, brickConfigs, brickPrefab, bricksContainer));
             ServiceLocator.Register(new PowerUpManager(powerUpPrefab, activePowerUps));
 
-            gameManager = new GameManager(gameSettings, inputService);
+            gameManager = new GameManager(gameSettings);
+            gameManager.Initialize();
             ServiceLocator.Register(gameManager);
 
             gameManager.StartGame();
