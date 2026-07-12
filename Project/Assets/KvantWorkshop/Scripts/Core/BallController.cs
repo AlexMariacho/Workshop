@@ -95,7 +95,7 @@ namespace KvantWorkshop
             for (int i = 0; i < subSteps; i++)
             {
                 Vector3 origin = cachedTransform.position;
-                if (Physics.SphereCast(origin, radius, direction, out RaycastHit hit, subStep, collisionMask))
+                if (Physics.SphereCast(origin, radius, direction, out RaycastHit hit, subStep, collisionMask, QueryTriggerInteraction.Ignore))
                 {
                     Velocity = Vector3.Reflect(Velocity, hit.normal).normalized;
                     float moveDistance = hit.distance - radius;
