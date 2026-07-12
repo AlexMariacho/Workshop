@@ -214,34 +214,34 @@ namespace KvantWorkshop
             SetState(GameState.Playing);
         }
 
-        private void HandleBallLost()
-        {
-            if (_ballLostReported)
-                return;
+private void HandleBallLost()
+{
+    if (_ballLostReported)
+        return;
 
-            _ballLostReported = true;
+    _ballLostReported = true;
 
-            if (_currentBall != null)
-            {
-                _currentBall.OnDeathZoneHit -= HandleBallLost;
-                DestroyImmediate(_currentBall.gameObject);
-                _currentBall = null;
-            }
+    if (_currentBall != null)
+    {
+        _currentBall.OnDeathZoneHit -= HandleBallLost;
+        DestroyImmediate(_currentBall.gameObject);
+        _currentBall = null;
+    }
 
-            Lives--;
-            OnLivesChanged?.Invoke(Lives);
+    Lives--;
+    OnLivesChanged?.Invoke(Lives);
 
-            if (Lives > 0)
-            {
-                SpawnBall();
-                SetState(GameState.Ready);
-            }
-            else
-            {
-                _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
-                SetState(GameState.GameOver);
-            }
-        }
+    if (Lives > 0)
+    {
+        SpawnBall();
+        SetState(GameState.Ready);
+    }
+    else
+    {
+        _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
+        StartCoroutine(DelayedStateChange(GameState.GameOver, 0.3f));
+    }
+}
 
         public void AddScore(int points)
         {
@@ -254,32 +254,20 @@ namespace KvantWorkshop
             AddScore(points);
         }
 
-        private void HandleLevelComplete()
-        {
-            _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
+private void HandleLevelComplete()
+{
+    _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
+    KillCurrentBall();
 
-            if (CurrentLevel >= _maxLevel)
-            {
-                SetState(GameState.Victory);
-            }
-            else
-            {
-                SetState(GameState.LevelComplete);
-                CurrentLevel++;
-                OnLevelChanged?.Invoke(CurrentLevel);
-
-                if (_currentBall != null)
-                {
-                    _currentBall.OnDeathZoneHit -= HandleBallLost;
-                    DestroyImmediate(_currentBall.gameObject);
-                    _currentBall = null;
-                }
-
-                _ballLostReported = false;
-                _levelController.ClearBricks();
-                PrepareLevel();
-            }
-        }
+    if (CurrentLevel >= _maxLevel)
+    {
+        StartCoroutine(DelayedStateChange(GameState.Victory, 0.3f));
+    }
+    else
+    {
+        StartCoroutine(DelayedStateChange(GameState.LevelComplete, 0.3f));
+    }
+}
 
         public void PauseGame()
         {
@@ -299,7 +287,40 @@ namespace KvantWorkshop
             SetState(GameState.Playing);
         }
 
-        private void OnDestroy()
+            public void NextLevel()
+    {
+        if (State != GameState.LevelComplete)
+            return;
+
+        CurrentLevel++;
+        OnLevelChanged?.Invoke(CurrentLevel);
+
+        _ballLostReported = false;
+        _levelController.ClearBricks();
+        _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
+        _levelController.OnAllBricksDestroyed -= HandleLevelComplete;
+
+        PrepareLevel();
+    }
+
+    private void KillCurrentBall()
+    {
+        if (_currentBall != null)
+        {
+            _currentBall.OnDeathZoneHit -= HandleBallLost;
+            DestroyImmediate(_currentBall.gameObject);
+            _currentBall = null;
+        }
+    }
+
+    private System.Collections.IEnumerator DelayedStateChange(GameState newState, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SetState(newState);
+    }
+
+    
+private void OnDestroy()
         {
             if (Time.timeScale == 0f)
                 Time.timeScale = 1f;
