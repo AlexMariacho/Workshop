@@ -1,15 +1,20 @@
 # Architect Baseline
 
-Purpose:
-- Document the project architecture layers, main constraints, dependency rules, and module boundaries.
-- Provide a reference for developers and AI agents before making architectural changes.
+## Project boundaries
 
-Rules:
-- All game-specific code resides under Assets/Workshop/.
-- Core gameplay logic (Assets/Workshop/Scripts/Core/) must not depend on UI.
-- Infrastructure (Assets/Workshop/Scripts/Infrastracture/) contains wiring, composition root, and integrations.
-- UI (Assets/Workshop/Scripts/Ui/) receives dependencies via DI or explicit initialization.
-- Localization (Assets/Workshop/Scripts/Localization/) stores adapters and keys, not business logic.
+- Все игровые assets и код находятся под `Assets/KvantWorkshop/`.
+- `Scripts/Core/` содержит gameplay-компоненты и данные.
+- `Scripts/Infrastracture/` содержит composition, input, camera fitting и интеграцию с Unity.
+- `Scripts/Ui/` содержит только UI и safe-area поведение; UI не реализует игровые правила.
+- Не создавать новый архитектурный слой без необходимости из текущей задачи.
 
-Update policy:
-- Update this document when project behavior, architecture, dependencies, or workflow changes.
+## Arkanoid MVP
+
+- Следовать `Doc/ADR/ADR-001-arkanoid-architecture.md`.
+- Использовать явные serialized references; DI framework и ServiceLocator запрещены в текущем MVP.
+- Одна сцена, один источник состояния игры (`GameController`).
+- Компоненты не ищут зависимости каждый кадр; ссылки кэшируются.
+- События отписываются симметрично подпискам.
+- Editor-код хранится только в папках `Editor`.
+
+Обновлять этот файл только при изменении долговременных архитектурных правил.
