@@ -128,6 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 206234706}
+  - component: {fileID: 206234707}
   m_Layer: 0
   m_Name: LevelController
   m_TagString: Untagged
@@ -150,6 +151,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1374009381}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &206234707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206234705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f685f44bf30d0e4ba7b33946a15dd4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KvantWorkshop.LevelController
+  _bricksContainer: {fileID: 1482146004}
+  _brickPrefab: {fileID: 2166175549247936229, guid: 613ccd7225cfce64187f45c203d942e0, type: 3}
+  _gameController: {fileID: 581050613}
+  _level01: {fileID: 11400000, guid: 2525416886e068d42b92b261963b658f, type: 2}
+  _level02: {fileID: 11400000, guid: 4ec77543745287e4e8752253c65763f6, type: 2}
+  _level03: {fileID: 11400000, guid: aed1ed31ba5c7ca45887ba5f1f3a7f04, type: 2}
+  _rowColors:
+  - {r: 0, g: 0.85, b: 1, a: 1}
+  - {r: 0.6, g: 0.3, b: 1, a: 1}
+  - {r: 1, g: 0.4, b: 0.5, a: 1}
+  - {r: 1, g: 0.85, b: 0.1, a: 1}
+  - {r: 0, g: 0.75, b: 0.85, a: 1}
+  - {r: 0.7, g: 0.4, b: 0.9, a: 1}
 --- !u!1 &321552388
 GameObject:
   m_ObjectHideFlags: 0
@@ -317,6 +343,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 581050612}
+  - component: {fileID: 581050613}
   m_Layer: 0
   m_Name: GameController
   m_TagString: Untagged
@@ -339,6 +366,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1374009381}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &581050613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 581050611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1a30deb9428fdc48bd62ef26e90f943, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KvantWorkshop.GameController
+  _inputController: {fileID: 1505909655}
+  _paddleController: {fileID: 1353519338}
+  _levelController: {fileID: 206234707}
+  _ballPrefab: {fileID: 2626450617651813373, guid: 3883dfa7f913ca942b749e6f0b78d64b, type: 3}
+  _ballSpawn: {fileID: 1423917865}
+  _maxLives: 3
+  _maxLevel: 3
 --- !u!1 &727744684
 GameObject:
   m_ObjectHideFlags: 0
@@ -886,6 +932,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2096097215}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1482146003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1482146004}
+  m_Layer: 0
+  m_Name: BricksContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1482146004
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1482146003}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2096097215}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1505909654
 GameObject:
   m_ObjectHideFlags: 0
@@ -1312,6 +1389,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2035474177}
+  - component: {fileID: 2035474178}
   m_Layer: 5
   m_Name: SafeArea
   m_TagString: Untagged
@@ -1334,6 +1412,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1016719936}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2035474178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035474176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab27646865a564e4698a769b2a576439, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KvantWorkshop.DebugHud
+  _gameController: {fileID: 581050613}
 --- !u!1 &2065025286
 GameObject:
   m_ObjectHideFlags: 0
@@ -1430,6 +1521,7 @@ Transform:
   - {fileID: 1423917865}
   - {fileID: 2065025287}
   - {fileID: 1876744029}
+  - {fileID: 1482146004}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
